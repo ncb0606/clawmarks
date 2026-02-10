@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}History - Clawmarks{% endblock %}
+{% block content %}
+
+<h2 style="margin-bottom: 1rem;">Access History</h2>
+
+<div class="card" style="padding: 0;">
+    <table>
+        <thead><tr><th>Time</th><th>Bookmark</th><th>Action</th><th>Context</th><th>By</th></tr></thead>
+        <tbody>
+            {% for entry in entries %}
+            <tr>
+                <td class="text-sm">{{ entry.timestamp[:19] }}</td>
+                <td><a href="{{ url_for('view_bookmark', uuid=entry.bookmark_uuid) }}" class="text-sm">{{ entry.bookmark_uuid[:8] }}…</a></td>
+                <td><span class="badge badge-category">{{ entry.action }}</span></td>
+                <td class="text-sm">{{ entry.context or '' }}</td>
+                <td class="text-sm text-muted">{{ entry.triggered_by }}</td>
+            </tr>
+            {% endfor %}
+            {% if not entries %}
+            <tr><td colspan="5" style="text-align:center; padding:2rem;" class="text-muted">No history entries</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

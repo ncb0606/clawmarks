@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Clawmarks - Bookmarks{% endblock %}
+{% block content %}
+
+<div class="stats">
+    <div class="stat-card">
+        <div class="number">{{ stats.active }}</div>
+        <div class="label">Active</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ stats.archived }}</div>
+        <div class="label">Archived</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ stats.total }}</div>
+        <div class="label">Total</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ stats.blacklisted_domains }}</div>
+        <div class="label">Blacklisted</div>
+    </div>
+</div>
+
+<form method="get" action="{{ url_for('index') }}">
+    <div class="search-bar">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search bookmarks...">
+        <select name="category" style="width: auto; min-width: 140px;">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}" {{ 'selected' if category == cat }}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+        <select name="status" style="width: auto; min-width: 110px;">
+            <option value="active" {{ 'selected' if status == 'active' }}>Active</option>
+            <option value="archived" {{ 'selected' if status == 'archived' }}>Archived</option>
+            <option value="" {{ 'selected' if status == '' }}>All</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+</form>
+
+<div class="toolbar">
+    <span class="text-sm text-muted">{{ total }} bookmark{{ 's' if total != 1 }} found</span>
+    <span class="text-muted">|</span>
+    <span class="text-sm text-muted">Sort:</span>
+    {% for col, label in [('date_added', 'Added'), ('last_accessed', 'Accessed'), ('access_count', 'Hits'), ('importance_score', 'Importance'), ('domain', 'Domain')] %}
+    <a href="{{ url_for('index', sort_by=col, sort_order='DESC' if sort_by != col or sort_order == 'ASC' else 'ASC', q=search_query, category=category, status=status) }}"
+       class="btn btn-sm {{ 'btn-primary' if sort_by == col }}">
+        {{ label }}
+        {% if sort_by == col %}{{ '↑' if sort_order == 'ASC' else '↓' }}{% endif %}
+    </a>
+    {% endfor %}
+</div>
+
+<div class="card" style="padding: 0; overflow-x: auto;">
+    <table>
+        <thead>
+            <tr>
+                <th>Domain</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Hits</th>
+                <th>Score</th>
+                <th>Added</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bm in bookmarks %}
+            <tr>
+                <td>
+                    <a href="{{ bm.full_url }}" target="_blank" title="{{ bm.full_url }}">{{ bm.domain }}</a>
+                    {% if bm.subdomain %}<span class="text-sm text-muted">({{ bm.subdomain }})</span>{% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('view_bookmark', uuid=bm.uuid) }}">
+                        <span class="truncate">{{ bm.title or '(untitled)' }}</span>
+                    </a>
+                </td>
+                <td><span class="badge badge-category">{{ bm.category }}</span></td>
+                <td>{{ bm.access_count }}</td>
+                <td>{{ bm.importance_score }}/10</td>
+                <td class="text-sm text-muted">{{ bm.date_added[:10] }}</td>
+                <td>
+                    <div class="flex gap-1">
+                        <a href="{{ url_for('edit_bookmark', uuid=bm.uuid) }}" class="btn btn-sm">Edit</a>
+                        {% if bm.status == 'active' %}
+                        <form method="post" action="{{ url_for('archive_bookmark_route', uuid=bm.uuid) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-sm" onclick="return confirm('Archive this bookmark?')">Archive</button>
+                        </form>
+                        {% else %}
+                        <form method="post" action="{{ url_for('restore_bookmark_route', uuid=bm.uuid) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-sm">Restore</button>
+                        </form>
+                        {% endif %}
+                        <form method="post" action="{{ url_for('delete_bookmark_route', uuid=bm.uuid) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('PERMANENTLY delete this bookmark? This cannot be undone.')">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            {% if not bookmarks %}
+            <tr><td colspan="7" style="text-align:center; padding:2rem;" class="text-muted">No bookmarks found</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+    {% if page > 1 %}
+    <a href="{{ url_for('index', page=page-1, q=search_query, category=category, status=status, sort_by=sort_by, sort_order=sort_order) }}">← Prev</a>
+    {% endif %}
+    {% for p in range(1, total_pages + 1) %}
+        {% if p == page %}
+        <span class="active">{{ p }}</span>
+        {% elif p <= 3 or p >= total_pages - 2 or (p >= page - 2 and p <= page + 2) %}
+        <a href="{{ url_for('index', page=p, q=search_query, category=category, status=status, sort_by=sort_by, sort_order=sort_order) }}">{{ p }}</a>
+        {% elif p == 4 or p == total_pages - 3 %}
+        <span class="text-muted">…</span>
+        {% endif %}
+    {% endfor %}
+    {% if page < total_pages %}
+    <a href="{{ url_for('index', page=page+1, q=search_query, category=category, status=status, sort_by=sort_by, sort_order=sort_order) }}">Next →</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

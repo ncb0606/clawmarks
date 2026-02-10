@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Edit - {{ bookmark.title or bookmark.domain }} - Clawmarks{% endblock %}
+{% block content %}
+
+<div class="mb-1">
+    <a href="{{ url_for('view_bookmark', uuid=bookmark.uuid) }}">← Back to bookmark</a>
+</div>
+
+<h2 style="margin-bottom: 1rem;">Edit Bookmark</h2>
+
+<div class="card">
+    <p class="text-sm text-muted mb-1">URL: <a href="{{ bookmark.full_url }}" target="_blank">{{ bookmark.full_url }}</a></p>
+    <form method="post" action="{{ url_for('edit_bookmark', uuid=bookmark.uuid) }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" name="title" id="title" value="{{ bookmark.title or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select name="category" id="category">
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {{ 'selected' if bookmark.category == cat }}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <input type="text" name="description" id="description" value="{{ bookmark.description or '' }}">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="keywords">Keywords (comma-separated)</label>
+                <input type="text" name="keywords" id="keywords" value="{{ bookmark.keywords | join(', ') if bookmark.keywords else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="importance_score">Importance (1-10)</label>
+                <input type="number" name="importance_score" id="importance_score" value="{{ bookmark.importance_score }}" min="1" max="10">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="usage_context">Usage Context</label>
+            <input type="text" name="usage_context" id="usage_context" value="{{ bookmark.usage_context or '' }}">
+        </div>
+        <div class="form-group">
+            <label for="detailed_notes">Detailed Notes</label>
+            <textarea name="detailed_notes" id="detailed_notes" rows="6" maxlength="1500">{{ bookmark.detailed_notes or '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{{ url_for('view_bookmark', uuid=bookmark.uuid) }}" class="btn">Cancel</a>
+    </form>
+</div>
+
+{% endblock %}

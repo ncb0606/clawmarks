@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ bookmark.title or bookmark.domain }} - Clawmarks{% endblock %}
+{% block content %}
+
+<div class="mb-1">
+    <a href="{{ url_for('index') }}">← Back to list</a>
+</div>
+
+<div class="card">
+    <div class="flex items-center gap-1 mb-1">
+        <h2 style="font-size: 1.3rem;">{{ bookmark.title or '(untitled)' }}</h2>
+        <span class="badge {{ 'badge-active' if bookmark.status == 'active' else 'badge-archived' }}">{{ bookmark.status }}</span>
+        <span class="badge badge-category">{{ bookmark.category }}</span>
+    </div>
+
+    <p>
+        <a href="{{ bookmark.full_url }}" target="_blank">{{ bookmark.full_url }}</a>
+    </p>
+
+    {% if bookmark.description %}
+    <p class="mt-1">{{ bookmark.description }}</p>
+    {% endif %}
+
+    {% if bookmark.usage_context %}
+    <p class="mt-1 text-sm"><strong>Context:</strong> {{ bookmark.usage_context }}</p>
+    {% endif %}
+
+    {% if bookmark.keywords %}
+    <p class="mt-1 text-sm">
+        <strong>Keywords:</strong>
+        {% for kw in bookmark.keywords %}
+        <span class="badge badge-category" style="margin-right: 0.25rem;">{{ kw }}</span>
+        {% endfor %}
+    </p>
+    {% endif %}
+
+    {% if bookmark.detailed_notes %}
+    <div class="mt-2">
+        <h3 style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.5rem;">Notes</h3>
+        <div style="white-space: pre-wrap; background: var(--bg); padding: 0.75rem; border-radius: var(--radius); font-size: 0.9rem;">{{ bookmark.detailed_notes }}</div>
+    </div>
+    {% endif %}
+
+    <div class="mt-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem;">
+        <div><span class="text-sm text-muted">Domain</span><br>{{ bookmark.domain }}{% if bookmark.subdomain %} ({{ bookmark.subdomain }}){% endif %}</div>
+        <div><span class="text-sm text-muted">Access Count</span><br>{{ bookmark.access_count }}</div>
+        <div><span class="text-sm text-muted">Importance</span><br>{{ bookmark.importance_score }}/10</div>
+        <div><span class="text-sm text-muted">Added By</span><br>{{ bookmark.added_by }}</div>
+        <div><span class="text-sm text-muted">Date Added</span><br>{{ bookmark.date_added[:19] }}</div>
+        <div><span class="text-sm text-muted">Last Accessed</span><br>{{ bookmark.last_accessed[:19] if bookmark.last_accessed else 'Never' }}</div>
+    </div>
+
+    <div class="mt-2 flex gap-1">
+        <a href="{{ url_for('edit_bookmark', uuid=bookmark.uuid) }}" class="btn btn-primary">Edit</a>
+        {% if bookmark.status == 'active' %}
+        <form method="post" action="{{ url_for('archive_bookmark_route', uuid=bookmark.uuid) }}" style="display:inline;">
+            <button type="submit" class="btn" onclick="return confirm('Archive?')">Archive</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('restore_bookmark_route', uuid=bookmark.uuid) }}" style="display:inline;">
+            <button type="submit" class="btn">Restore</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('delete_bookmark_route', uuid=bookmark.uuid) }}" style="display:inline;">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('PERMANENTLY delete?')">Delete</button>
+        </form>
+    </div>
+</div>
+
+{% if history %}
+<h3 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Access History</h3>
+<div class="card" style="padding: 0;">
+    <table>
+        <thead><tr><th>Time</th><th>Action</th><th>Context</th><th>By</th></tr></thead>
+        <tbody>
+            {% for entry in history %}
+            <tr>
+                <td class="text-sm">{{ entry.timestamp[:19] }}</td>
+                <td><span class="badge badge-category">{{ entry.action }}</span></td>
+                <td class="text-sm">{{ entry.context or '' }}</td>
+                <td class="text-sm text-muted">{{ entry.triggered_by }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,85 @@
+# Clawmarks Configuration
+# Copy to config.yaml and adjust values as needed.
+# Most settings can also be set via environment variables (noted below).
+
+clawmarks:
+  database:
+    # Path to SQLite database file
+    # Env: CLAWMARKS_DB_PATH
+    path: ~/.openclaw/data/clawmarks/clawmarks.db
+    
+    # Write-Ahead Logging for better concurrency
+    wal_mode: true
+  
+  automation:
+    # Automatically add URLs detected in conversations
+    auto_add_urls: true
+    
+    # Ask for confirmation for first N additions before going full auto
+    learning_mode: true
+    learning_mode_count: 10
+    
+    # Max automatic additions per hour (rate limiting)
+    max_auto_adds_per_hour: 10
+    
+    # Attempt to fetch page title/description when adding URLs
+    fetch_page_metadata: true
+    fetch_timeout_seconds: 5
+  
+  web_ui:
+    # Enable the web management interface
+    enabled: true
+    
+    # Bind address: 127.0.0.1 for localhost only, 0.0.0.0 for LAN access
+    # Env: CLAWMARKS_WEB_HOST
+    host: 127.0.0.1
+    
+    # Port number
+    # Env: CLAWMARKS_WEB_PORT
+    port: 8765
+    
+    # Require authentication (strongly recommended if exposed to network)
+    # Env: CLAWMARKS_AUTH_REQUIRED
+    auth_required: true
+    
+    # Credentials - SET THESE or use environment variables
+    # Env: CLAWMARKS_USER, CLAWMARKS_PASSWORD
+    # If not set, a random password is generated at install time
+    username: ""
+    password: ""
+  
+  security:
+    max_url_length: 2048
+    max_description_length: 1000
+    max_notes_length: 1500
+    allowed_url_schemes:
+      - http
+      - https
+    rate_limit_window_seconds: 3600
+    prevent_internal_ips: true
+  
+  blacklist:
+    default_domains:
+      - gmail.com
+      - console.google.com
+      - accounts.google.com
+      - login.microsoftonline.com
+      - signin.aws.amazon.com
+      - localhost
+      - 127.0.0.1
+  
+  archiving:
+    stale_threshold_days: 90
+    auto_suggest_archive: true
+    check_404_interval: weekly
+    auto_archive_404: false
+  
+  categories:
+    allowed:
+      - Development
+      - Research
+      - Tools
+      - Documentation
+      - News
+      - Reference
+      - Custom

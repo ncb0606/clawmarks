@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Clawmarks{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface-hover: #22263a;
+            --border: #2d3148;
+            --text: #e1e4ed;
+            --text-muted: #8b8fa3;
+            --accent: #6c7aed;
+            --accent-hover: #8590f5;
+            --success: #3ecf8e;
+            --warning: #f0b429;
+            --danger: #ef4444;
+            --radius: 8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg); color: var(--text); line-height: 1.6;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { color: var(--accent-hover); }
+
+        /* Layout */
+        .navbar {
+            background: var(--surface); border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 1.5rem;
+        }
+        .navbar .brand { font-size: 1.25rem; font-weight: 700; color: var(--text); }
+        .navbar .brand span { margin-right: 0.4rem; }
+        .navbar nav { display: flex; gap: 1rem; }
+        .navbar nav a { color: var(--text-muted); font-size: 0.875rem; padding: 0.25rem 0.5rem; border-radius: 4px; }
+        .navbar nav a:hover, .navbar nav a.active { color: var(--text); background: var(--surface-hover); }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+
+        /* Cards */
+        .card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem;
+        }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        tr:hover { background: var(--surface-hover); }
+
+        /* Forms */
+        input, select, textarea {
+            background: var(--bg); color: var(--text); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 0.5rem 0.75rem; width: 100%;
+            font-family: inherit; font-size: 0.9rem;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+        textarea { resize: vertical; min-height: 80px; }
+        label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem; font-weight: 500; }
+        .form-group { margin-bottom: 1rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.3rem;
+            padding: 0.5rem 1rem; border-radius: var(--radius); font-size: 0.85rem;
+            font-weight: 500; cursor: pointer; border: 1px solid var(--border);
+            background: var(--surface); color: var(--text); transition: all 0.15s;
+        }
+        .btn:hover { background: var(--surface-hover); color: var(--text); }
+        .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+        .btn-danger:hover { opacity: 0.9; }
+        .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+
+        /* Badges */
+        .badge {
+            display: inline-block; padding: 0.15rem 0.5rem; border-radius: 10px;
+            font-size: 0.75rem; font-weight: 600;
+        }
+        .badge-active { background: rgba(62, 207, 142, 0.15); color: var(--success); }
+        .badge-archived { background: rgba(139, 143, 163, 0.15); color: var(--text-muted); }
+        .badge-category { background: rgba(108, 122, 237, 0.15); color: var(--accent); }
+
+        /* Alerts */
+        .alert { padding: 0.75rem 1rem; border-radius: var(--radius); margin-bottom: 1rem; font-size: 0.9rem; }
+        .alert-success { background: rgba(62, 207, 142, 0.1); border: 1px solid rgba(62, 207, 142, 0.3); color: var(--success); }
+        .alert-error { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: var(--danger); }
+        .alert-warning { background: rgba(240, 180, 41, 0.1); border: 1px solid rgba(240, 180, 41, 0.3); color: var(--warning); }
+
+        /* Search bar */
+        .search-bar { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+        .search-bar input { flex: 1; }
+
+        /* Stats */
+        .stats { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .stat-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 0.75rem 1rem; min-width: 120px;
+        }
+        .stat-card .number { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+        .stat-card .label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
+
+        /* Pagination */
+        .pagination { display: flex; gap: 0.3rem; justify-content: center; margin-top: 1rem; }
+        .pagination a, .pagination span {
+            padding: 0.4rem 0.75rem; border-radius: 4px; font-size: 0.85rem;
+            border: 1px solid var(--border); color: var(--text-muted);
+        }
+        .pagination a:hover { background: var(--surface-hover); color: var(--text); }
+        .pagination .active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+        /* Toolbar */
+        .toolbar { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+
+        .truncate { max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; }
+        .text-muted { color: var(--text-muted); }
+        .text-sm { font-size: 0.85rem; }
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .flex { display: flex; }
+        .gap-1 { gap: 0.5rem; }
+        .items-center { align-items: center; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <a href="{{ url_for('index') }}" class="brand"><span>🔖</span> Clawmarks</a>
+        <nav>
+            <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Bookmarks</a>
+            <a href="{{ url_for('add_bookmark_route') }}" class="{{ 'active' if request.endpoint == 'add_bookmark_route' }}">Add</a>
+            <a href="{{ url_for('import_csv_route') }}" class="{{ 'active' if request.endpoint == 'import_csv_route' }}">Import</a>
+            <a href="{{ url_for('export_csv_route') }}">Export CSV</a>
+            <a href="{{ url_for('blacklist_page') }}" class="{{ 'active' if request.endpoint == 'blacklist_page' }}">Blacklist</a>
+            <a href="{{ url_for('history_page') }}" class="{{ 'active' if request.endpoint == 'history_page' }}">History</a>
+        </nav>
+    </div>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

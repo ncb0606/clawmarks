@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Add Bookmark - Clawmarks{% endblock %}
+{% block content %}
+
+<h2 style="margin-bottom: 1rem;">Add Bookmark</h2>
+
+<div class="card">
+    <form method="post" action="{{ url_for('add_bookmark_route') }}">
+        <div class="form-group">
+            <label for="url">URL *</label>
+            <input type="url" name="url" id="url" placeholder="https://example.com" required>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" name="title" id="title" placeholder="Page title (auto-fetched if empty)">
+            </div>
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select name="category" id="category">
+                    {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <input type="text" name="description" id="description" placeholder="Brief description of the resource">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="keywords">Keywords</label>
+                <input type="text" name="keywords" id="keywords" placeholder="Comma-separated: python, tutorial, api">
+            </div>
+            <div class="form-group">
+                <label for="importance_score">Importance (1-10)</label>
+                <input type="number" name="importance_score" id="importance_score" value="5" min="1" max="10">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="usage_context">Usage Context</label>
+            <input type="text" name="usage_context" id="usage_context" placeholder="One sentence: why is this bookmarked?">
+        </div>
+        <div class="form-group">
+            <label for="detailed_notes">Detailed Notes</label>
+            <textarea name="detailed_notes" id="detailed_notes" rows="5" maxlength="1500" placeholder="Additional details (~300 words max)"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Bookmark</button>
+        <a href="{{ url_for('index') }}" class="btn">Cancel</a>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Import CSV - Clawmarks{% endblock %}
+{% block content %}
+
+<h2 style="margin-bottom: 1rem;">Import Bookmarks from CSV</h2>
+
+<div class="card">
+    <p class="text-sm text-muted mb-1">Upload a CSV file with bookmark data. The CSV should have headers matching the export format. At minimum, a <code>full_url</code> column is required.</p>
+
+    <p class="text-sm text-muted mb-1">Expected columns: <code>full_url</code>, <code>title</code>, <code>description</code>, <code>category</code>, <code>keywords</code>, <code>usage_context</code>, <code>detailed_notes</code>, <code>importance_score</code></p>
+
+    <form method="post" action="{{ url_for('import_csv_route') }}" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="csv_file">CSV File</label>
+            <input type="file" name="csv_file" id="csv_file" accept=".csv" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Import</button>
+        <a href="{{ url_for('index') }}" class="btn">Cancel</a>
+    </form>
+</div>
+
+<div class="card mt-2">
+    <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">CSV Template</h3>
+    <p class="text-sm text-muted mb-1">Download a blank template or export your current bookmarks to see the format:</p>
+    <a href="{{ url_for('export_csv_route') }}" class="btn">Export Current Bookmarks as CSV</a>
+</div>
+
+{% endblock %}
